@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4.5.2"></script>
+</head>
+<body>
+<script>
+    const HORA = 9;
+    const MINUTO = 0;
+    
+    function mostrarAlerta() {
+        const sql = `
+            SELECT lead_id, objetivo, telefono, asesor, primer_contacto
+            FROM CSV("leads_ficticios.csv", {headers: true})
+            WHERE objetivo = 'diabetes tipo 2'
+            AND (resultado = 'no_contesta' OR resultado = 'en_seguimiento')
+            ORDER BY primer_contacto DESC LIMIT 5
+        `;
+
+        alasql.promise(sql, [25])
+            .then(filas => {
+            if (filas.length === 0) {
+                alert("La consulta no devolvió resultados.");
+                return;
+            }
+            const texto = filas
+                .map(f => `${f.lead_id} | ${f.telefono} | ${f.asesor}`)
+                .join("\n");
+            alert("Favor de contactar los siguientes leads:\n\n" + texto);
+            })
+            .catch(err => alert("Error en la consulta: " + err));
+    }
+    
+    function programarSiguiente() {
+        const ahora = new Date();
+        const proxima = new Date();
+        proxima.setHours(HORA, MINUTOS, 0, 0);
+
+        if (proxima <= ahora) {
+        proxima.setDate(proxima.getDate() + 1);
+        }
+
+        setTimeout(() => {
+        mostrarAlerta();
+        programarSiguiente();
+        }, proxima - ahora);
+    }
+
+    mostrarAlerta();
+    programarSiguiente();
+</script>
+</body>
+</html>
